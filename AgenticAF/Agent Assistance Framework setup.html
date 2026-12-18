@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Assistance Framework setup</title>
+<meta name="claude:search" content="An interactive step-by-step setup guide for the Agent Assistance Framework: building a SharePoint site and list from the Agentic Ideas CSV, preparing a Power Platform environment, importing the Copilot Studio solution, re-pointing its tools and publishing the agent to Teams and Microsoft 365 Copilot. Each step has illustrated screens with numbered callouts, a done checkbox and progress tracking. Similar to a vendor installation runbook or lab manual.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2d4d;--line:#24476b;--ink:#f3f7fb;--soft:#b6c9dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;margin:0}
+h2{font-size:clamp(30px,4.4vw,46px);font-weight:300;margin-bottom:10px}
+h3{font-size:21px;font-weight:600}
+a{color:var(--sky)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:#ffffff14;padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+header h1{font-size:clamp(36px,5.6vw,60px);font-weight:300;letter-spacing:-.01em}
+header p{color:var(--soft);max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.meta span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft)}
+.prog{margin-top:20px}
+.prog .bar{height:10px;background:#ffffff18;border-radius:6px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.prog small{display:block;margin-top:6px;color:var(--soft);font-size:14px}
+.flow{display:grid;gap:10px}
+.flow a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.flow a:hover{border-color:var(--sky)}
+.flow b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--bg);font-size:19px}
+.flow em{font-style:normal;color:var(--soft);font-size:14px;display:block}
+.flow small{color:var(--sky);font-size:13px;white-space:nowrap}
+@media(max-width:820px){header{grid-template-columns:minmax(0,1fr)}}
+nav.toc{position:sticky;top:0;z-index:5;background:#081d33ee;backdrop-filter:blur(6px);border-block:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav.toc a{flex:none;color:var(--soft);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px}
+nav.toc a:hover,nav.toc a.on{background:#ffffff14;color:var(--ink)}
+</style>
+<section class="band"><div class="wrap"><header>
+<div>
+<h1>Set up the Agent Assistance Framework</h1>
+<p>From the GitHub repo to a working agent in Teams and Microsoft 365 Copilot. You'll build the SharePoint list the agent writes ideas into, prepare a Power Platform environment, import the solution, re-point its tools at your list, then publish.</p>
+<div class="meta"><span>Solution v1.0.0.1 · unmanaged</span><span>Publisher: Stay Extra Human (seh)</span><span>About 45–60 minutes</span></div>
+<div class="prog"><div class="bar"><i id="pbar"></i></div><small id="ptext">0 of 0 steps done</small></div>
+</div>
+<div class="flow">
+<a href="#sharepoint"><b>1</b><span>Build the SharePoint list<em>Download the CSV, create a site, import it as a list</em></span><small id="c-sharepoint"></small></a>
+<a href="#environment"><b>2</b><span>Pick or create an environment<em>Existing Dataverse environment, or a new one</em></span><small id="c-environment"></small></a>
+<a href="#import"><b>3</b><span>Import the solution<em>Upload the zip and create its three connections</em></span><small id="c-import"></small></a>
+<a href="#configure"><b>4</b><span>Re-point the agent at your list<em>The one step people miss</em></span><small id="c-configure"></small></a>
+<a href="#publish"><b>5</b><span>Publish and open the agent<em>Teams, Microsoft 365 Copilot and sharing</em></span><small id="c-publish"></small></a>
+</div>
+</header></div></section>
+
+<nav class="toc"><div class="scroll">
+<a href="#start">Before you start</a><a href="#sharepoint">1 · SharePoint</a><a href="#environment">2 · Environment</a><a href="#import">3 · Import</a><a href="#configure">4 · Configure</a><a href="#publish">5 · Publish</a><a href="#trouble">Troubleshooting</a>
+</div></nav>
+
+<style>
+.inside{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.inside div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.inside strong{display:block;font-size:34px;font-weight:300;color:var(--sky);line-height:1}
+.inside p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 28px;margin:24px 0 0;padding:0;list-style:none}
+.need li{padding-left:28px;position:relative}
+.need li::before{content:"";position:absolute;left:4px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--pink)}
+.lede{color:var(--soft);max-width:72ch}
+</style>
+<section class="band" id="start" style="background:var(--bg2)"><div class="wrap">
+<h2>What's in the repo, and what you need</h2>
+<p class="lede">The <code>AgenticAF</code> folder holds two files. The CSV seeds your SharePoint list with example ideas; the zip is a Power Platform solution containing one Copilot Studio agent.</p>
+<div class="inside">
+<div><strong>3 ideas</strong><p><code>Base Excel for SP list/Agentic Ideas.csv</code> — 23 columns, from Idea Name to Selected for Build.</p></div>
+<div><strong>1 agent</strong><p><code>AgentAssistanceFramework_1_0_0_1 (1).zip</code> — the agent "Agent Assistance Framework".</p></div>
+<div><strong>6 skills</strong><p>Business analyst, architecture, licensing advisor, data capture, suggested prompt, generate docs.</p></div>
+<div><strong>3 tools</strong><p>SharePoint <em>Create item</em>, Word <em>Create document</em>, Excel <em>Create worksheet</em>, plus Microsoft Learn as knowledge.</p></div>
+</div>
+<ul class="need">
+<li>A Microsoft 365 account that can create SharePoint sites (or a site owner who can make one for you).</li>
+<li>Copilot Studio access: a Copilot Studio licence or trial for the person building, and capacity for the agent's usage.</li>
+<li>A Power Platform environment with Dataverse where you hold the Environment Maker or System Customizer role.</li>
+<li>Your organisation's data policies must allow the SharePoint, Word Online (Business) and Excel Online (Business) connectors together.</li>
+</ul>
+</div></section>
+
+<style>
+.step{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3.5vw,48px);padding-block:34px;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .num{color:var(--pink);font-weight:700;font-size:15px}
+.step h3{margin:4px 0 12px}
+.step ol{padding-left:22px;margin:0 0 14px}
+.step ol li{margin-bottom:7px;padding:2px 6px;border-radius:6px;transition:background .15s}
+.step ol li[data-p]{cursor:default}
+.step ol li.hl{background:#8fd3ff22}
+.step p{margin:0 0 12px}
+.tip{border-left:3px solid var(--sky);padding:8px 14px;background:#8fd3ff10;border-radius:0 8px 8px 0;font-size:15px;margin:12px 0}
+.warn{border-left-color:var(--pink);background:#ff5c8a14}
+.done{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;margin-top:6px}
+.done input{width:20px;height:20px;accent-color:var(--pink)}
+.done:has(input:checked){border-color:var(--pink);background:#ff5c8a18}
+.copy{display:flex;gap:8px;align-items:center;background:#00000030;border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;margin:10px 0}
+.copy code{background:none;flex:1;padding:0}
+.copy button{min-height:36px;padding:0 14px;border:0;border-radius:6px;background:var(--sky);color:var(--bg);font-weight:600;cursor:pointer}
+@media(max-width:900px){.step{grid-template-columns:minmax(0,1fr)}}
+.ptitle{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.ptitle span{color:var(--soft)}
+/* illustrated screens */
+.scr{background:#fff;color:#242424;border-radius:10px;overflow:hidden;font:13.5px/1.45 "Segoe UI",system-ui,sans-serif;box-shadow:0 20px 40px #0006;border:1px solid #ffffff30;align-self:start}
+.scr .chrome{display:flex;gap:8px;align-items:center;background:#e9ecef;padding:7px 10px}
+.scr .dots{display:flex;gap:5px}.scr .dots i{width:9px;height:9px;border-radius:50%;background:#c4c9cf}
+.scr .url{flex:1;background:#fff;border-radius:6px;padding:3px 10px;color:#555;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr .app{display:flex;align-items:center;gap:10px;color:#fff;padding:8px 12px;font-weight:600;font-size:13.5px}
+.scr .app .sp{margin-left:auto;font-weight:400;font-size:12.5px;opacity:.9}
+.scr .body{padding:14px;position:relative}
+.scr .cap{background:#f5f5f5;color:#555;font-size:12px;padding:6px 12px;border-top:1px solid #e3e3e3}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font:700 12px/1 "Hanken Grotesk",sans-serif;vertical-align:middle;margin:0 4px;box-shadow:0 0 0 3px #ff5c8a40;flex:none;transition:transform .15s}
+.pin.hl{transform:scale(1.35);box-shadow:0 0 0 6px #ff5c8a55}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #c8c8c8;border-radius:4px;padding:4px 10px;background:#fff;font-size:13px;white-space:nowrap}
+.btn.pri{color:#fff;border-color:transparent}
+.fld{margin-bottom:10px}.fld label{display:block;font-weight:600;font-size:12.5px;margin-bottom:3px}
+.fld .in{border:1px solid #8a8886;border-radius:4px;padding:5px 8px;background:#fff;display:flex;justify-content:space-between;gap:8px}
+.muted{color:#666}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.side{display:grid;grid-template-columns:130px minmax(0,1fr)}
+.side .nav{background:#faf9f8;border-right:1px solid #edebe9;padding:10px 0;font-size:12.5px}
+.side .nav div{padding:6px 12px}
+.side .nav .on{background:#edebe9;font-weight:600;border-left:3px solid currentColor}
+@media(max-width:520px){.side{grid-template-columns:minmax(0,1fr)}.side .nav{display:none}}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{border-bottom:1px solid #edebe9;padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{font-weight:600;background:#faf9f8}
+.panel{border:1px solid #e1dfdd;border-radius:8px;padding:12px;background:#fff;box-shadow:0 6px 18px #0000001a}
+.menu{border:1px solid #e1dfdd;border-radius:6px;box-shadow:0 6px 18px #0002;background:#fff;width:200px;padding:4px 0;font-size:13px}
+.menu div{padding:6px 12px}.menu .on{background:#f3f2f1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.tiles div{border:1px solid #e1dfdd;border-radius:6px;padding:10px;font-size:12.5px}
+.tiles .on{border:2px solid #03787c}
+.chat{display:grid;gap:8px}
+.chat .u{justify-self:end;background:#e8ebfa;border-radius:10px 10px 2px 10px;padding:7px 11px;max-width:85%}
+.chat .a{background:#f5f5f5;border-radius:10px 10px 10px 2px;padding:7px 11px;max-width:92%}
+</style>
+
+<!-- PART 1 -->
+<section class="band" id="sharepoint"><div class="wrap">
+<div class="ptitle"><h2>1 · Build the SharePoint list</h2><span>The agent's <em>Create item</em> tool saves every idea here.</span></div>
+
+<div class="step" data-id="1.1">
+<div>
+<div class="num">Step 1.1</div><h3>Download the CSV from GitHub</h3>
+<ol>
+<li data-p="1">Open the repo folder: <a href="https://github.com/ChrisHuntingford/AgenticAF/tree/main/AgenticAF">ChrisHuntingford/AgenticAF › AgenticAF</a>.</li>
+<li data-p="2">Click <strong>Base Excel for SP list</strong>, then <strong>Agentic Ideas.csv</strong>.</li>
+<li data-p="3">Click the <strong>Download raw file</strong> icon at the top right of the file view. Save it somewhere you'll find it.</li>
+<li>While you're there, go back up one level and download <strong>AgentAssistanceFramework_1_0_0_1 (1).zip</strong> the same way — you'll need it in Part 3. Don't unzip it.</li>
+</ol>
+<div class="tip">Prefer one download? On the repo's main page click <strong>Code › Download ZIP</strong>, unzip that outer archive, and you'll find both files inside the <code>AgenticAF</code> folder. Keep the solution zip itself zipped.</div>
+<label class="done"><input type="checkbox" id="d-1-1"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">github.com/ChrisHuntingford/AgenticAF/blob/main/AgenticAF/Base Excel for SP list/Agentic Ideas.csv</span></div>
+<div class="app" style="background:#24292f">GitHub <span class="sp">ChrisHuntingford / AgenticAF</span></div>
+<div class="body">
+<div class="muted" style="margin-bottom:8px">AgenticAF <span class="pin">1</span> / Base Excel for SP list <span class="pin">2</span> / <strong style="color:#242424">Agentic Ideas.csv</strong></div>
+<div class="row" style="justify-content:space-between;border:1px solid #d0d7de;border-radius:6px 6px 0 0;background:#f6f8fa;padding:6px 10px">
+<span><span class="btn">Preview</span> <span class="btn">Code</span> <span class="muted">56 lines · 3 rows</span></span>
+<span class="row"><span class="btn">Raw</span><span class="btn">⧉</span><span class="btn" style="border-color:#ff5c8a">⤓</span><span class="pin">3</span></span>
+</div>
+<div class="scroll" style="border:1px solid #d0d7de;border-top:0;border-radius:0 0 6px 6px">
+<table class="tbl"><tr><th>Idea Name</th><th>Description</th><th>Complexity Score</th><th>Value Score</th><th>…</th></tr>
+<tr><td>Time &amp; Expense Self-Service Agent</td><td>An organization-wide agent for employees…</td><td>7</td><td>8</td><td>…</td></tr>
+<tr><td class="muted">2 more ideas</td><td></td><td></td><td></td><td></td></tr></table></div>
+</div>
+<figcaption class="cap">Illustrated screen. GitHub's icon labels may differ slightly.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="1.2">
+<div>
+<div class="num">Step 1.2</div><h3>Create a new SharePoint site</h3>
+<ol>
+<li data-p="1">Go to your SharePoint start page, <code>https://&lt;your-tenant&gt;.sharepoint.com</code>, and click <strong>+ Create site</strong>.</li>
+<li data-p="2">Choose <strong>Team site</strong> (best if a group will review ideas together) or <strong>Communication site</strong>, then pick the <strong>Standard team</strong> template and click <strong>Use template</strong>.</li>
+<li data-p="3">Name the site, for example <strong>Idea Management</strong>, add a description, and check the <strong>site address</strong> it generates. Note this URL — the agent needs it in Part 4.</li>
+<li data-p="4">Set privacy (Private is usual), choose language, click <strong>Create site</strong>, add any owners or members, then <strong>Finish</strong>.</li>
+</ol>
+<div class="tip warn">Everyone who will use the agent needs at least <strong>Edit (Contribute)</strong> permission on this site or list. The tool runs as the signed-in user, so people without access will see the save fail.</div>
+<label class="done"><input type="checkbox" id="d-1-2"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">contoso.sharepoint.com</span></div>
+<div class="app" style="background:#03787c">SharePoint <span class="sp">⚙ ?</span></div>
+<div class="body" style="display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px">
+<div><span class="btn pri" style="background:#03787c">+ Create site</span><span class="pin">1</span>
+<p class="muted" style="margin:12px 0 4px;font-size:12px">Frequent sites</p><div class="tiles"><div>HR Hub</div><div>Projects</div></div></div>
+<div class="panel">
+<div style="font-weight:600;margin-bottom:8px">Create a site</div>
+<div class="tiles" style="margin-bottom:10px"><div class="on"><strong>Team site</strong><br><span class="muted">Collaborate with your team</span></div><div><strong>Communication site</strong><br><span class="muted">Share news and info</span></div></div>
+<div class="row" style="margin-bottom:10px"><span class="pin">2</span><span class="muted">Standard team · Use template</span></div>
+<div class="fld"><label>Site name <span class="pin">3</span></label><div class="in">Idea Management</div></div>
+<div class="fld"><label>Site address</label><div class="in">/sites/IdeaManagement <span style="color:#107c10">✓ available</span></div></div>
+<div class="row" style="justify-content:flex-end"><span class="pin">4</span><span class="btn">Back</span><span class="btn pri" style="background:#03787c">Create site</span></div>
+</div>
+</div>
+<figcaption class="cap">Illustrated screen. Example tenant "contoso"; your template gallery may show more options.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="1.3">
+<div>
+<div class="num">Step 1.3</div><h3>Start a new list from the CSV</h3>
+<ol>
+<li data-p="1">On the new site's home page, click <strong>+ New</strong> and choose <strong>List</strong>.</li>
+<li data-p="2">In the <strong>Create a list</strong> dialog, under <em>Import</em>, choose <strong>From CSV</strong>.</li>
+<li data-p="3">Click <strong>Upload file</strong> and pick <code>Agentic Ideas.csv</code>.</li>
+</ol>
+<div class="tip">Starting from the site (rather than the Microsoft Lists app) saves the list straight into this site. If you do start in Lists, set <strong>Save to</strong> to the Idea Management site before you create it.</div>
+<label class="done"><input type="checkbox" id="d-1-3"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">contoso.sharepoint.com/sites/IdeaManagement</span></div>
+<div class="app" style="background:#03787c">Idea Management <span class="sp">Private group</span></div>
+<div class="body" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start">
+<div><span class="btn">+ New ▾</span><span class="pin">1</span>
+<div class="menu" style="margin-top:6px;width:150px"><div class="on"><strong>List</strong></div><div>Document library</div><div>Page</div><div>News post</div><div>App</div></div></div>
+<div class="panel">
+<div style="font-weight:600;margin-bottom:8px">Create a list</div>
+<div class="tiles"><div>Blank list</div><div>From Excel</div><div class="on" style="border-color:#ff5c8a"><strong>From CSV</strong> <span class="pin">2</span></div><div>From existing list</div></div>
+<div style="border:1px dashed #8a8886;border-radius:6px;padding:12px;margin-top:10px;text-align:center"><span class="btn pri" style="background:#03787c">Upload file</span><span class="pin">3</span><div class="muted" style="font-size:12px;margin-top:4px">Agentic Ideas.csv</div></div>
+</div>
+</div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+
+<style>
+.types{width:100%;border-collapse:collapse;font-size:15px}
+.types th,.types td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.types th{color:var(--soft);font-weight:600}
+.types td:nth-child(2){color:var(--sky);white-space:nowrap}
+.types tr.key td:first-child::after{content:" ●";color:var(--pink)}
+@media(max-width:600px){.types{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<div class="step" data-id="1.4">
+<div>
+<div class="num">Step 1.4</div><h3>Set the column types, then create</h3>
+<p>Before creating, SharePoint previews each column with a type it has guessed. Fix the ones marked ● — the defaults can break the import or the agent.</p>
+<ol>
+<li data-p="1">Under each column header, open the type drop-down and set it as in the table below.</li>
+<li data-p="2">Make sure <strong>Idea Name</strong> becomes the list's title column if SharePoint offers that choice; otherwise it lands in <strong>Title</strong>, which is what the agent writes to anyway.</li>
+<li data-p="3">Click <strong>Next</strong>, name the list <strong>Agentic Ideas</strong>, and click <strong>Create</strong>.</li>
+</ol>
+<div class="tip warn"><strong>Single line of text holds only 255 characters.</strong> The descriptions, architecture and prompts in this CSV run far longer, so leaving them as single line will fail or truncate. Use <strong>Multiple lines of text</strong> for every long-text column.</div>
+<div class="tip"><strong>Created By</strong> clashes with SharePoint's own built-in column. Choose <em>Do not import</em> if offered, or rename it (for example <em>Submitted By</em>) after the list is made. SharePoint records who created each item automatically.</div>
+<label class="done"><input type="checkbox" id="d-1-4"> Done</label>
+</div>
+<div>
+<figure class="scr" style="margin:0 0 18px">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">contoso.sharepoint.com/sites/IdeaManagement</span></div>
+<div class="app" style="background:#03787c">Customize columns</div>
+<div class="body">
+<div class="scroll"><table class="tbl" style="min-width:520px">
+<tr><th>Idea Name <span class="pin">2</span></th><th>Description</th><th>Complexity Score</th><th>Selected for Build</th></tr>
+<tr><td><div class="fld"><div class="in">Title ▾</div></div></td><td><div class="fld"><div class="in" style="border-color:#ff5c8a">Multiple lines of text ▾</div></div></td><td><div class="fld"><div class="in" style="border-color:#ff5c8a">Number ▾ <span class="pin">1</span></div></div></td><td><div class="fld"><div class="in">Yes/No ▾</div></div></td></tr>
+<tr class="muted"><td>Time &amp; Expense Self-Ser…</td><td>An organization-wide agent…</td><td>7</td><td>Yes</td></tr>
+</table></div>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><span class="btn">Back</span><span class="btn pri" style="background:#03787c">Next</span><span class="pin">3</span></div>
+</div>
+<figcaption class="cap">Illustrated screen. Columns scroll sideways; set all 23.</figcaption>
+</figure>
+<div class="scroll"><table class="types stack" id="coltypes"><thead><tr><th>CSV column</th><th>Set type to</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+
+<div class="step" data-id="1.5">
+<div>
+<div class="num">Step 1.5</div><h3>Check the list and note its details</h3>
+<ol>
+<li data-p="1">The list opens with three example ideas. Open one and confirm the long text is complete.</li>
+<li data-p="2">Copy the site URL from the address bar, up to the site name. You'll select this site in the agent in Part 4.</li>
+</ol>
+<div class="copy"><code id="cp-site">https://&lt;your-tenant&gt;.sharepoint.com/sites/IdeaManagement</code><button data-c="cp-site">Copy</button></div>
+<div class="tip">Keep the three sample rows for testing, or delete them before go-live. Agent users only see ideas whose <strong>Email</strong> matches their own, per the agent's instructions.</div>
+<label class="done"><input type="checkbox" id="d-1-5"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">contoso.sharepoint.com/sites/IdeaManagement/Lists/Agentic Ideas/AllItems.aspx</span><span class="pin">2</span></div>
+<div class="app" style="background:#03787c">Idea Management <span class="sp">Agentic Ideas</span></div>
+<div class="body">
+<div class="row" style="margin-bottom:8px"><span class="btn">+ Add new item</span><span class="btn">Edit in grid view</span><span class="muted">All Items</span></div>
+<div class="scroll"><table class="tbl" style="min-width:480px"><tr><th>Idea Name <span class="pin">1</span></th><th>Complexity</th><th>Value</th><th>Department</th><th>Selected</th></tr>
+<tr><td>Time &amp; Expense Self-Service Agent</td><td>7</td><td>8</td><td>Human Resources</td><td>Yes</td></tr>
+<tr><td class="muted">Example idea 2</td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td></tr>
+<tr><td class="muted">Example idea 3</td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td><td class="muted">–</td></tr></table></div>
+</div>
+<figcaption class="cap">Illustrated screen. Rows 2–3 abbreviated.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<!-- PART 2 -->
+<style>
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0 4px}
+.seg button{min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--soft);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--sky);color:var(--bg);font-weight:600}
+.seg button:focus-visible,.copy button:focus-visible,.done:focus-within{outline:2px solid var(--pink);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+<section class="band" id="environment" style="background:var(--bg2)"><div class="wrap">
+<div class="ptitle"><h2>2 · Pick or create an environment</h2><span>The solution needs a Power Platform environment with Dataverse.</span></div>
+<div class="seg" role="tablist"><button role="tab" id="t-exist" aria-selected="true" data-show="env-exist">Use an existing environment</button><button role="tab" id="t-new" aria-selected="false" data-show="env-new">Create a new one</button></div>
+
+<div id="env-exist">
+<div class="step" data-id="2.1">
+<div>
+<div class="num">Step 2.1</div><h3>Choose and check an existing environment</h3>
+<ol>
+<li data-p="1">Open <a href="https://make.powerapps.com">make.powerapps.com</a> (or <a href="https://copilotstudio.microsoft.com">Copilot Studio</a>).</li>
+<li data-p="2">Click the <strong>Environment</strong> picker at the top right and select the one you'll use.</li>
+<li data-p="3">Confirm it has Dataverse: <strong>Solutions</strong> and <strong>Tables</strong> appear in the left navigation. If Solutions is missing, the environment has no Dataverse — pick another or create one.</li>
+</ol>
+<div class="tip">Use a sandbox or developer environment to try the agent first. The default environment works too, but everyone in the tenant can make things there, so most organisations avoid it for shared agents.</div>
+<label class="done"><input type="checkbox" id="d-2-1"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">make.powerapps.com/environments/…/home</span></div>
+<div class="app" style="background:#742774">Power Apps <span class="sp">Environment: <u>Innovation Sandbox ▾</u></span><span class="pin">2</span></div>
+<div class="body side" style="padding:0">
+<div class="nav" style="color:#742774"><div>Home</div><div>Create</div><div>Apps</div><div>Tables</div><div>Flows</div><div class="on">Solutions <span class="pin">3</span></div><div>More</div></div>
+<div style="padding:14px"><div class="panel" style="max-width:280px;margin-left:auto">
+<div style="font-weight:600;margin-bottom:6px">Select environment</div>
+<div class="fld"><div class="in">Search</div></div>
+<div class="menu" style="width:auto;box-shadow:none;border:0"><div>Contoso (default)</div><div class="on"><strong>Innovation Sandbox</strong> ✓</div><div>Chris's Developer Env</div></div>
+</div><p class="muted" style="margin-top:10px">Start building on make.powerapps.com <span class="pin">1</span></p></div>
+</div>
+<figcaption class="cap">Illustrated screen. Example environment names.</figcaption>
+</figure>
+</div>
+</div>
+
+<div id="env-new" hidden>
+<div class="step" data-id="2.2">
+<div>
+<div class="num">Step 2.2</div><h3>Create a new environment</h3>
+<ol>
+<li data-p="1">Open the <a href="https://admin.powerplatform.microsoft.com">Power Platform admin center</a> and go to <strong>Manage › Environments</strong>.</li>
+<li data-p="2">Click <strong>+ New</strong>.</li>
+<li data-p="3">Name it (for example <strong>Agentic Ideas</strong>), choose your <strong>Region</strong>, and set <strong>Type</strong> to Sandbox, Production or Developer.</li>
+<li data-p="4">Turn <strong>Add a Dataverse data store</strong> on. Click <strong>Next</strong>, set language and currency, optionally restrict to a security group, then <strong>Save</strong>.</li>
+<li data-p="5">Wait until the state shows <strong>Ready</strong> (usually a few minutes), then select it in Power Apps as in Step 2.1.</li>
+</ol>
+<div class="tip">No admin rights? Makers can usually create a free <strong>Developer</strong> environment from the environment picker in Power Apps or Copilot Studio, unless an admin has turned that off. It's fine for testing but only you can use it.</div>
+<label class="done"><input type="checkbox" id="d-2-2"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">admin.powerplatform.microsoft.com/manage/environments</span></div>
+<div class="app" style="background:#0f6cbd">Power Platform admin center</div>
+<div class="body side" style="padding:0">
+<div class="nav" style="color:#0f6cbd"><div>Home</div><div>Copilot</div><div class="on">Manage <span class="pin">1</span></div><div>Security</div><div>Licensing</div></div>
+<div style="padding:12px;display:grid;gap:10px">
+<div class="row"><span class="btn">+ New</span><span class="pin">2</span><span class="muted">Environments</span></div>
+<div class="panel">
+<div style="font-weight:600;margin-bottom:8px">New environment</div>
+<div class="fld"><label>Name <span class="pin">3</span></label><div class="in">Agentic Ideas</div></div>
+<div class="row"><div class="fld" style="flex:1"><label>Region</label><div class="in">Europe ▾</div></div><div class="fld" style="flex:1"><label>Type</label><div class="in">Sandbox ▾</div></div></div>
+<div class="fld"><label>Add a Dataverse data store? <span class="pin">4</span></label><div class="row"><span style="display:inline-block;width:36px;height:18px;border-radius:9px;background:#0f6cbd;position:relative"><i style="position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff"></i></span> Yes</div></div>
+<div class="row" style="justify-content:flex-end"><span class="btn pri" style="background:#0f6cbd">Next</span></div>
+</div>
+<div class="muted">Agentic Ideas · Sandbox · <strong style="color:#107c10">Ready</strong> <span class="pin">5</span></div>
+</div></div>
+<figcaption class="cap">Illustrated screen. Navigation labels shift between admin center releases.</figcaption>
+</figure>
+</div>
+</div>
+</div></section>
+
+<!-- PART 3 -->
+<section class="band" id="import"><div class="wrap">
+<div class="ptitle"><h2>3 · Import the solution</h2><span>Upload the zip and give it three connections.</span></div>
+
+<div class="step" data-id="3.1">
+<div>
+<div class="num">Step 3.1</div><h3>Open the import panel</h3>
+<ol>
+<li data-p="1">In <a href="https://make.powerapps.com">Power Apps</a>, with your environment selected, click <strong>Solutions</strong>.</li>
+<li data-p="2">Click <strong>Import solution</strong> on the command bar.</li>
+<li data-p="3">Click <strong>Browse</strong>, select <code>AgentAssistanceFramework_1_0_0_1 (1).zip</code>, and click <strong>Next</strong>.</li>
+</ol>
+<div class="tip">Upload the zip exactly as downloaded. If you unzipped it by accident, use the original download — a re-zipped folder often fails validation. Renaming the file to drop " (1)" is fine.</div>
+<label class="done"><input type="checkbox" id="d-3-1"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">make.powerapps.com/environments/…/solutions</span></div>
+<div class="app" style="background:#742774">Power Apps <span class="sp">Innovation Sandbox</span></div>
+<div class="body side" style="padding:0">
+<div class="nav" style="color:#742774"><div>Home</div><div>Apps</div><div>Tables</div><div class="on">Solutions <span class="pin">1</span></div></div>
+<div style="padding:12px;display:grid;gap:10px">
+<div class="row"><span class="btn">+ New solution</span><span class="btn" style="border-color:#ff5c8a">⤒ Import solution</span><span class="pin">2</span></div>
+<div class="panel">
+<div style="font-weight:600;margin-bottom:8px">Import a solution</div>
+<div class="fld"><label>Select the solution package file</label><div class="in"><span>AgentAssistanceFramework_1_0_0_1 (1).zip</span><span class="btn">Browse</span></div></div>
+<div class="row" style="justify-content:flex-end"><span class="pin">3</span><span class="btn pri" style="background:#742774">Next</span><span class="btn">Cancel</span></div>
+</div></div></div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="3.2">
+<div>
+<div class="num">Step 3.2</div><h3>Confirm the details</h3>
+<ol>
+<li data-p="1">Check the summary: <strong>Agent Assistance Framework</strong>, version <strong>1.0.0.1</strong>, type <strong>Unmanaged</strong>, publisher <strong>Stay Extra Human</strong>.</li>
+<li data-p="2">Click <strong>Next</strong>.</li>
+</ol>
+<div class="tip">Because it's unmanaged, you can edit everything after import — which you need to, to point the tool at your list.</div>
+<label class="done"><input type="checkbox" id="d-3-2"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">make.powerapps.com/environments/…/solutions</span></div>
+<div class="app" style="background:#742774">Import a solution</div>
+<div class="body">
+<div class="panel"><div style="font-weight:600;margin-bottom:8px">Details <span class="pin">1</span></div>
+<table class="tbl"><tr><td class="muted">Name</td><td>Agent Assistance Framework</td></tr><tr><td class="muted">Type</td><td>Unmanaged</td></tr><tr><td class="muted">Publisher</td><td>Stay Extra Human</td></tr><tr><td class="muted">Version</td><td>1.0.0.1</td></tr></table>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><span class="btn">Back</span><span class="btn pri" style="background:#742774">Next</span><span class="pin">2</span></div></div>
+</div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="3.3">
+<div>
+<div class="num">Step 3.3</div><h3>Set up the three connections, then import</h3>
+<p>The solution carries three connection references. Each needs a connection in this environment.</p>
+<ol>
+<li data-p="1">For <strong>SharePoint</strong>, pick an existing connection from the drop-down, or click <strong>+ New connection</strong> and sign in.</li>
+<li data-p="2">Do the same for <strong>Excel Online (Business)</strong>.</li>
+<li data-p="3">And for <strong>Word Online (Business)</strong>.</li>
+<li data-p="4">When all three show a green tick, click <strong>Import</strong>. A banner shows progress; it takes a minute or two.</li>
+</ol>
+<div class="tip">New connections open in a new tab. After signing in, come back and click <strong>Refresh</strong> on the import panel so they appear.</div>
+<label class="done"><input type="checkbox" id="d-3-3"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">make.powerapps.com/environments/…/solutions</span></div>
+<div class="app" style="background:#742774">Import a solution · Connections</div>
+<div class="body">
+<div class="panel">
+<div class="fld"><label>SharePoint <span class="pin">1</span></label><div class="in">you@contoso.com <span style="color:#107c10">✓</span></div></div>
+<div class="fld"><label>Excel Online (Business) <span class="pin">2</span></label><div class="in">you@contoso.com <span style="color:#107c10">✓</span></div></div>
+<div class="fld"><label>Word Online (Business) <span class="pin">3</span></label><div class="in"><span class="muted">Select a connection ▾</span><a style="color:#742774">+ New connection</a></div></div>
+<div class="row" style="justify-content:flex-end"><span class="btn">Refresh</span><span class="btn pri" style="background:#742774">Import</span><span class="pin">4</span></div>
+</div>
+</div>
+<figcaption class="cap">Illustrated screen. Example account.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="3.4">
+<div>
+<div class="num">Step 3.4</div><h3>Confirm it imported</h3>
+<ol>
+<li data-p="1">Wait for the green <strong>Solution imported successfully</strong> banner.</li>
+<li data-p="2">Open <strong>Agent Assistance Framework</strong> in the solutions list. You should see the agent, its components and three connection references.</li>
+</ol>
+<label class="done"><input type="checkbox" id="d-3-4"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">make.powerapps.com/environments/…/solutions</span></div>
+<div class="app" style="background:#742774">Power Apps <span class="sp">Solutions</span></div>
+<div class="body">
+<div style="background:#dff6dd;border-radius:4px;padding:6px 10px;margin-bottom:10px">✓ Solution "Agent Assistance Framework" imported successfully. <span class="pin">1</span></div>
+<table class="tbl"><tr><th>Display name</th><th>Version</th><th>Managed</th></tr>
+<tr><td><strong>Agent Assistance Framework</strong> <span class="pin">2</span></td><td>1.0.0.1</td><td>No</td></tr><tr class="muted"><td>Default Solution</td><td>1.0</td><td>No</td></tr></table>
+</div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<!-- PART 4 -->
+<section class="band" id="configure" style="background:var(--bg2)"><div class="wrap">
+<div class="ptitle"><h2>4 · Re-point the agent at your list</h2><span>Without this, ideas try to save to the original author's tenant.</span></div>
+<div class="tip warn" style="max-width:80ch">The <strong>Create item</strong> tool in the solution is hard-wired to <code>codelesshack001.sharepoint.com/sites/IdeaManagement</code> and that tenant's list ID. Your users can't reach it, so every save will fail until you select your own site and list.</div>
+
+<div class="step" data-id="4.1">
+<div>
+<div class="num">Step 4.1</div><h3>Open the agent in Copilot Studio</h3>
+<ol>
+<li data-p="1">Go to <a href="https://copilotstudio.microsoft.com">copilotstudio.microsoft.com</a> and select the <strong>same environment</strong> at the top right.</li>
+<li data-p="2">Click <strong>Agents</strong> and open <strong>Agent Assistance Framework</strong>.</li>
+<li data-p="3">On the <strong>Overview</strong> tab, look over the instructions, the six skills and the Microsoft Learn knowledge source.</li>
+<li data-p="4">Check the <strong>model</strong>. It was built on a specific model; if that isn't available in your region or tenant, choose the closest one offered and save.</li>
+</ol>
+<label class="done"><input type="checkbox" id="d-4-1"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/environments/…/bots/…/overview</span></div>
+<div class="app" style="background:#0b6a5b">Copilot Studio <span class="sp">Innovation Sandbox ▾</span><span class="pin">1</span></div>
+<div class="body side" style="padding:0">
+<div class="nav" style="color:#0b6a5b"><div>Home</div><div>Create</div><div class="on">Agents <span class="pin">2</span></div><div>Library</div></div>
+<div style="padding:12px">
+<div style="font-weight:600;font-size:15px;margin-bottom:6px">Agent Assistance Framework</div>
+<div class="row muted" style="margin-bottom:10px;font-size:12.5px"><u>Overview</u> <span class="pin">3</span> Knowledge · Tools · Skills · Channels · Settings</div>
+<div class="panel" style="margin-bottom:8px"><strong>Model</strong> <span class="pin">4</span><div class="fld" style="margin:4px 0 0"><div class="in">Select a model ▾</div></div></div>
+<div class="panel"><strong>Skills (6)</strong><div class="muted" style="font-size:12.5px">ms-business-analyst · ms-architecture-skill · ms-licensing-advisor · ms-data-capture · suggested-prompt · generate-docs</div></div>
+</div></div>
+<figcaption class="cap">Illustrated screen. Tab names may be grouped differently in your version.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="4.2">
+<div>
+<div class="num">Step 4.2</div><h3>Point "Create item" at your site and list</h3>
+<ol>
+<li data-p="1">Open the <strong>Tools</strong> tab and click <strong>Create item</strong> (SharePoint).</li>
+<li data-p="2">Under the tool's inputs, change <strong>Site Address</strong> to your Idea Management site (pick it from the drop-down or paste the URL from Step 1.5).</li>
+<li data-p="3">Change <strong>List Name</strong> to <strong>Agentic Ideas</strong>.</li>
+<li data-p="4">The column inputs reload from your list. Make sure Title, Description, Complexity Score, Value Score, Challenges, Opportunities, Email and the rest are present and set to be <strong>filled by the agent (dynamically)</strong>, then click <strong>Save</strong>.</li>
+</ol>
+<div class="tip">The tool's original inputs used SharePoint's generated internal names (<code>field_1</code>, <code>field_8</code> …). Your import generates its own, which is why the inputs must be reloaded here rather than left as imported.</div>
+<label class="done"><input type="checkbox" id="d-4-2"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/…/tools</span></div>
+<div class="app" style="background:#0b6a5b">Agent Assistance Framework <span class="sp">Tools</span></div>
+<div class="body" style="display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px">
+<div><table class="tbl"><tr><th>Tools</th></tr><tr><td style="background:#e6f2ef"><strong>Create item</strong> <span class="pin">1</span><br><span class="muted">SharePoint</span></td></tr><tr><td>Create a Microsoft Word document…<br><span class="muted">Word Online (Business)</span></td></tr><tr><td>Create worksheet<br><span class="muted">Excel Online (Business)</span></td></tr></table></div>
+<div class="panel">
+<div style="font-weight:600;margin-bottom:8px">Create item · Inputs</div>
+<div class="fld"><label>Site Address <span class="pin">2</span></label><div class="in" style="border-color:#ff5c8a"><s class="muted">codelesshack001…/IdeaManagement</s> → contoso…/IdeaManagement ▾</div></div>
+<div class="fld"><label>List Name <span class="pin">3</span></label><div class="in" style="border-color:#ff5c8a">Agentic Ideas ▾</div></div>
+<div class="fld"><label>Title · Description · Complexity Score … <span class="pin">4</span></label><div class="in muted">Dynamically fill with AI</div></div>
+<div class="row" style="justify-content:flex-end"><span class="btn pri" style="background:#0b6a5b">Save</span></div>
+</div>
+</div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="4.3">
+<div>
+<div class="num">Step 4.3</div><h3>Check the Word and Excel tools</h3>
+<ol>
+<li data-p="1">Open <strong>Create a Microsoft Word document with the given content</strong>. Confirm its connection is yours, and if it asks for a save location, choose a OneDrive or SharePoint folder your users can reach.</li>
+<li data-p="2">Do the same for <strong>Create worksheet</strong> (Excel). The <em>generate-docs</em> skill calls these when someone asks for a document or sample data.</li>
+<li>Save each tool.</li>
+</ol>
+<div class="tip">All three tools run as the <strong>person chatting</strong>, not as you. That's why each user is asked to connect the first time, and why list permissions from Step 1.2 matter.</div>
+<label class="done"><input type="checkbox" id="d-4-3"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/…/tools</span></div>
+<div class="app" style="background:#0b6a5b">Create a Microsoft Word document… <span class="sp">Details</span></div>
+<div class="body"><div class="panel">
+<div class="fld"><label>Connection <span class="pin">1</span></label><div class="in">Word Online (Business) · you@contoso.com ✓</div></div>
+<div class="fld"><label>Credentials to use</label><div class="in">End user credentials</div></div>
+<div class="fld"><label>Location / Document library <span class="pin">2</span></label><div class="in muted">Choose a folder ▾</div></div>
+<div class="row" style="justify-content:flex-end"><span class="btn pri" style="background:#0b6a5b">Save</span></div>
+</div></div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="4.4">
+<div>
+<div class="num">Step 4.4</div><h3>Test it end to end</h3>
+<ol>
+<li data-p="1">Open the <strong>Test</strong> pane and describe an idea, for example the prompt below.</li>
+<li data-p="2">When the connection card appears, click <strong>Connect</strong> / <strong>Allow</strong> (or open the connection manager and connect each one).</li>
+<li data-p="3">Let the agent run through assessment, architecture and licensing, then confirm when it offers to save.</li>
+<li data-p="4">Refresh your <strong>Agentic Ideas</strong> list — the new row should be there with your email.</li>
+</ol>
+<div class="copy"><code id="cp-test">I'd like an agent that drafts weekly project status reports from our Planner tasks and Teams chats. I'm in the PMO, manufacturing industry.</code><button data-c="cp-test">Copy</button></div>
+<label class="done"><input type="checkbox" id="d-4-4"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/…/overview</span></div>
+<div class="app" style="background:#0b6a5b">Test your agent</div>
+<div class="body chat">
+<div class="u">I'd like an agent that drafts weekly project status reports… <span class="pin">1</span></div>
+<div class="a">Great idea! Before I save it, a few questions about who'll use it…</div>
+<div class="a"><strong>Additional permissions are required</strong><br><span class="muted">Connect to SharePoint to save your idea.</span><div class="row" style="margin-top:6px"><span class="btn pri" style="background:#0b6a5b">Allow</span><span class="btn">Open connection manager</span><span class="pin">2</span></div></div>
+<div class="a">Here's the summary — complexity 4, value 7. Shall I save it? <span class="pin">3</span></div>
+<div class="a">✓ Saved to Agentic Ideas. <span class="pin">4</span></div>
+</div>
+<figcaption class="cap">Illustrated conversation. The agent's wording will vary.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<!-- PART 5 -->
+<section class="band" id="publish"><div class="wrap">
+<div class="ptitle"><h2>5 · Publish and open the agent</h2><span>It's configured for Teams and Microsoft 365 Copilot.</span></div>
+
+<div class="step" data-id="5.1">
+<div>
+<div class="num">Step 5.1</div><h3>Publish</h3>
+<ol>
+<li data-p="1">Click <strong>Publish</strong> at the top right of the agent, then confirm.</li>
+<li data-p="2">Wait for the success message. Publish again after every change — users only see the published version.</li>
+</ol>
+<label class="done"><input type="checkbox" id="d-5-1"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/…/overview</span></div>
+<div class="app" style="background:#0b6a5b">Agent Assistance Framework <span class="sp"><span class="btn" style="color:#242424">Share</span> <span class="btn" style="background:#fff;color:#0b6a5b;font-weight:600">Publish</span></span><span class="pin">1</span></div>
+<div class="body"><div class="panel"><strong>Publish this agent?</strong><p class="muted" style="margin:4px 0 8px">The latest content will be available in all channels.</p><div class="row" style="justify-content:flex-end"><span class="btn">Cancel</span><span class="btn pri" style="background:#0b6a5b">Publish</span></div></div>
+<div style="background:#dff6dd;border-radius:4px;padding:6px 10px;margin-top:10px">✓ Published successfully <span class="pin">2</span></div></div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="5.2">
+<div>
+<div class="num">Step 5.2</div><h3>Share the agent with people</h3>
+<ol>
+<li data-p="1">Click <strong>Share</strong> on the agent.</li>
+<li data-p="2">Add people or a security group as users. Use the same group you gave edit access to the SharePoint site.</li>
+<li data-p="3">Click <strong>Share</strong>.</li>
+</ol>
+<label class="done"><input type="checkbox" id="d-5-2"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/…/overview</span></div>
+<div class="app" style="background:#0b6a5b">Share Agent Assistance Framework <span class="pin">1</span></div>
+<div class="body"><div class="panel">
+<div class="fld"><label>Add people or security groups <span class="pin">2</span></label><div class="in">Idea Contributors (group)</div></div>
+<div class="row" style="justify-content:flex-end"><span class="btn">Cancel</span><span class="btn pri" style="background:#0b6a5b">Share</span><span class="pin">3</span></div>
+</div></div>
+<figcaption class="cap">Illustrated screen. Example group name.</figcaption>
+</figure>
+</div>
+
+<div class="step" data-id="5.3">
+<div>
+<div class="num">Step 5.3</div><h3>Open it in Teams or Microsoft 365 Copilot</h3>
+<ol>
+<li data-p="1">In the agent, go to <strong>Channels</strong> and open <strong>Teams and Microsoft 365 Copilot</strong>. Turn it on if prompted (the solution has both channels configured).</li>
+<li data-p="2">Click <strong>See agent in Teams</strong> to open it yourself, or use <strong>Availability options</strong> to copy a link for colleagues, show it to your teammates, or submit it to your admin for the whole organisation.</li>
+<li data-p="3">In <strong>Microsoft 365 Copilot</strong>, users find it under <strong>Agents</strong> once it's been added; in Teams they open it from the left rail or <strong>Apps</strong>.</li>
+</ol>
+<div class="tip">If your organisation requires admin approval for agents, it appears to the admin in the Microsoft 365 admin center under <strong>Agents</strong> (Integrated apps) after you submit it.</div>
+<label class="done"><input type="checkbox" id="d-5-3"> Done</label>
+</div>
+<figure class="scr" style="margin:0">
+<div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">copilotstudio.microsoft.com/…/channels</span></div>
+<div class="app" style="background:#0b6a5b">Channels <span class="pin">1</span></div>
+<div class="body" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px">
+<div class="panel"><strong>Teams and Microsoft 365 Copilot</strong><p class="muted" style="margin:4px 0 8px;font-size:12.5px">Make your agent available in Teams and Microsoft 365 Copilot.</p><div class="row"><span class="btn pri" style="background:#0b6a5b">See agent in Teams</span><span class="btn">Availability options</span><span class="pin">2</span></div></div>
+<div style="background:#f5f5f5;border-radius:8px;padding:10px"><div class="row" style="margin-bottom:6px"><strong>Microsoft 365 Copilot</strong><span class="pin">3</span></div><div class="muted" style="font-size:12.5px">Agents</div><div style="background:#fff;border-radius:6px;padding:6px 8px;margin-top:4px">◆ Agent Assistance Framework</div><div style="background:#fff;border-radius:6px;padding:6px 8px;margin-top:4px" class="muted">Get agents</div></div>
+</div>
+<figcaption class="cap">Illustrated screen.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<style>
+#trouble details{border-top:1px solid var(--line);padding:4px 0}
+#trouble summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:17px}
+#trouble summary:focus-visible{outline:2px solid var(--pink)}
+#trouble details p{color:var(--soft);margin:0 0 14px;max-width:80ch}
+footer{color:var(--soft);font-size:14px}
+</style>
+<section class="band" id="trouble" style="background:var(--bg2)"><div class="wrap">
+<h2>Troubleshooting</h2>
+<details><summary>CSV import fails or text is cut off</summary><p>A long-text column is still set to single line of text (255 characters). Delete the list, import again and set those columns to Multiple lines of text. Also check the file is the downloaded CSV, not one re-saved by Excel with a different encoding.</p></details>
+<details><summary>Import says a connection is missing or invalid</summary><p>One of the three connections isn't set or belongs to another environment. Create it with + New connection in this environment, click Refresh, then Import again.</p></details>
+<details><summary>Import is blocked by a data policy (DLP)</summary><p>Your environment's data policy separates SharePoint, Word Online (Business) and Excel Online (Business). Ask your Power Platform admin to put them in the same group for this environment, or use an environment where they already are.</p></details>
+<details><summary>The agent says it saved the idea, but nothing appears in the list</summary><p>The Create item tool still points at the original site, or the user lacks edit permission. Repeat Step 4.2, publish, and check the user's access to the site.</p></details>
+<details><summary>"Model not available" or the agent won't publish</summary><p>The model it was built with isn't offered in your environment's region. Pick another model on the Overview tab, save and publish.</p></details>
+<details><summary>Users can't find the agent in Teams or Copilot</summary><p>Check it's shared with them (Step 5.2) and published. If your tenant needs admin approval, it won't appear until the admin approves it.</p></details>
+<details><summary>Users see other people's ideas</summary><p>The instructions tell the agent to filter by Email, but that's a prompt, not a security boundary. If ideas must be private, use SharePoint item-level permissions (List settings › Advanced settings › Read access: "Read items that were created by the user").</p></details>
+<footer style="margin-top:28px">The screens on this page are illustrations drawn to match each step; Microsoft updates these portals often, so labels and positions can differ in your tenant. Your progress ticks are saved in this browser only.</footer>
+</div></section>
+
+<script>
+{
+const types=[
+["Idea Name","Title","Becomes the list's title; the agent writes the idea name here.",1],
+["Description","Multiple lines of text","Long text, well over 255 characters.",1],
+["Complexity Score","Number","0–10 score the agent calculates.",1],
+["Value Score","Number","Score the agent calculates.",1],
+["Challenges","Multiple lines of text","Long text.",1],
+["Opportunities","Multiple lines of text","Long text.",1],
+["Architecture","Multiple lines of text","Long text from the architecture skill.",1],
+["Licensing","Multiple lines of text","Long text from the licensing skill.",1],
+["Suggested Prompt","Multiple lines of text","A full build prompt.",1],
+["Tasks","Multiple lines of text","Long text.",1],
+["Email","Single line of text","Used to show people only their own ideas.",0],
+["Business Value","Multiple lines of text","Long text.",1],
+["Department","Single line of text","Or a Choice column if you want fixed values.",0],
+["Industry","Single line of text","Or Choice.",0],
+["Data requirements and location","Multiple lines of text","Long text.",1],
+["Candidate Category","Single line of text","Empty in the sample data.",0],
+["Value Categorisation","Single line of text","Empty in the sample data.",0],
+["Company Name","Single line of text","Empty in the sample data.",0],
+["Solution Size","Single line of text","Empty in the sample data.",0],
+["Owner","Person, or Single line of text","The agent's tool can fill a Person column.",0],
+["Proposed Build Zone","Single line of text","Empty in the sample data.",0],
+["Created By","Do not import / rename","Clashes with SharePoint's built-in Created By.",1],
+["Selected for Build","Yes/No","Sample data uses Yes.",1]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.querySelector('#coltypes tbody').innerHTML=types.map(t=>`<tr${t[3]?' class="key"':''}><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join('');
+
+/* progress */
+const KEY='aaf-guide-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const boxes=[...document.querySelectorAll('.done input')];
+const parts=['sharepoint','environment','import','configure','publish'];
+function update(){
+  const visible=boxes.filter(b=>!b.closest('[hidden]'));
+  const n=visible.filter(b=>b.checked).length;
+  document.getElementById('pbar').style.width=(visible.length?n/visible.length*100:0)+'%';
+  document.getElementById('ptext').textContent=`${n} of ${visible.length} steps done`;
+  for(const p of parts){
+    const bs=[...document.querySelectorAll('#'+p+' .done input')].filter(b=>!b.closest('[hidden]'));
+    const d=bs.filter(b=>b.checked).length;
+    document.getElementById('c-'+p).textContent=d===bs.length&&d?'Done ✓':`${d}/${bs.length}`;
+  }
+}
+boxes.forEach(b=>{b.checked=!!saved[b.id];b.addEventListener('change',()=>{saved[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}update()})});
+
+/* env tabs */
+const tabs=[...document.querySelectorAll('.seg button')];
+function show(id){tabs.forEach(t=>{const on=t.dataset.show===id;t.setAttribute('aria-selected',on);document.getElementById(t.dataset.show).hidden=!on});saved._env=id;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}update()}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.show)));
+show(saved._env||'env-exist');
+
+/* pin highlighting */
+document.querySelectorAll('.step').forEach(st=>{
+  st.querySelectorAll('ol li[data-p]').forEach(li=>{
+    const pins=[...st.querySelectorAll('.pin')].filter(p=>p.textContent.trim()===li.dataset.p);
+    const on=v=>{li.classList.toggle('hl',v);pins.forEach(p=>p.classList.toggle('hl',v))};
+    li.addEventListener('mouseenter',()=>on(true));li.addEventListener('mouseleave',()=>on(false));
+    pins.forEach(p=>{p.addEventListener('mouseenter',()=>on(true));p.addEventListener('mouseleave',()=>on(false))});
+  });
+});
+
+/* copy */
+document.querySelectorAll('.copy button').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Copied'}catch(e){b.textContent='Select & copy'}
+  setTimeout(()=>b.textContent='Copy',1800);
+}));
+
+/* toc highlight */
+const links=[...document.querySelectorAll('nav.toc a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+update();
+}
+</script>
+</body>
+</html>
